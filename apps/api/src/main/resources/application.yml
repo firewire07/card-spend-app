@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: card-spend-api
+  config:
+    import: optional:file:../../.env[.properties]
+  datasource:
+    url: jdbc:sqlserver://${DB_HOST:localhost}:${DB_PORT:1433};databaseName=${MSSQL_DB:TESTDB};encrypt=true;trustServerCertificate=true
+    username: ${DB_USERNAME:sa}
+    password: ${MSSQL_SA_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    web:
+      pageable:
+        default-page-size: 10
+        max-page-size: 10
+
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-components: always
