@@ -20,14 +20,17 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import com.alif.cardspend.common.exception.NotFoundException;
+import com.alif.cardspend.common.exception.UnprocessableException;
+import com.alif.cardspend.common.exception.UpstreamTimeoutException;
+import com.alif.cardspend.common.exception.UpstreamUnavailableException;
 import com.alif.cardspend.common.exception.BadRequestException;
 import com.alif.cardspend.common.exception.ConflictException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
-@Slf4j 
-@RestControllerAdvice 
+@Slf4j
+@RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(NotFoundException.class)
@@ -105,6 +108,25 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, "CONCURRENT_MODIFICATION", "The record was changed by another request. Reload it and try again.", request);
     }
 
+    @ExceptionHandler(UnprocessableException.class)
+    ResponseEntity<ApiError> handleUnprocessable(UnprocessableException ex, HttpServletRequest request) {
+        return build(HttpStatus.UNPROCESSABLE_CONTENT, ex.getCode(), ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(UpstreamUnavailableException.class)
+    ResponseEntity<ApiError> handleUpstreamUnavailable(UpstreamUnavailableException ex, HttpServletRequest request) {
+        log.warn("{} on {}: {}", ex.getMessage(), request.getRequestURI(), rootCause(ex));
+        return build(HttpStatus.BAD_GATEWAY, "UPSTREAM_UNAVAILABLE",
+                "Exchange rates are unavailable right now. Try again later.", request);
+    }
+
+    @ExceptionHandler(UpstreamTimeoutException.class)
+    ResponseEntity<ApiError> handleUpstreamTimeout(UpstreamTimeoutException ex, HttpServletRequest request) {
+        log.warn("{} on {}: {}", ex.getMessage(), request.getRequestURI(), rootCause(ex));
+        return build(HttpStatus.GATEWAY_TIMEOUT, "UPSTREAM_TIMEOUT",
+                "Exchange rates took too long to respond. Try again later.", request);
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiError> handleOther(Exception ex, HttpServletRequest request) {
         if (ex instanceof ErrorResponse errorResponse) {
@@ -129,5 +151,13 @@ public class GlobalExceptionHandler {
         }
 
         return parameter.getParameterName();
+    }
+
+    private static String rootCause(Throwable ex) {
+        Throwable root = ex;
+        while (root.getCause() != null) {
+            root = root.getCause();
+        }
+        return root.getClass().getSimpleName() + ": " + root.getMessage();
     }
 }

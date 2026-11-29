@@ -18,6 +18,15 @@ spring:
       pageable:
         default-page-size: 10
         max-page-size: 10
+  cache:
+    cache-names: fx-rates
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=1h,recordStats
+
+fx:
+  base-url: ${FX_BASE_URL:https://api.frankfurter.dev/v1}
+  connect-timeout: 2s
+  read-timeout: 3s
 
 server:
   port: 8081
