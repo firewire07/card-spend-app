@@ -20,11 +20,14 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.alif.cardspend.cardtransaction.dto.CardTransactionResponse;
+import com.alif.cardspend.cardtransaction.dto.ConversionResponse;
 import com.alif.cardspend.cardtransaction.dto.CreateCardTransactionRequest;
 import com.alif.cardspend.cardtransaction.dto.UpdateStatusRequest;
+import com.alif.cardspend.cardtransaction.service.CardTransactionConversionService;
 import com.alif.cardspend.cardtransaction.service.CardTransactionService;
 import com.alif.cardspend.cardtransaction.service.CreateOutcome;
 import com.alif.cardspend.common.paging.PageResponse;
+import com.alif.cardspend.common.validation.IsoCurrency;
 import com.alif.cardspend.common.web.ApiHeaders;
 import com.alif.cardspend.common.web.ApiPaths;
 
@@ -40,6 +43,7 @@ import lombok.RequiredArgsConstructor;
 public class CardTransactionController {
 
     private final CardTransactionService cardTransactionService;
+    private final CardTransactionConversionService conversionService;
 
     @PostMapping
     public ResponseEntity<CardTransactionResponse> create(
@@ -75,5 +79,11 @@ public class CardTransactionController {
     public CardTransactionResponse updateStatus(@PathVariable UUID id,
             @Valid @RequestBody UpdateStatusRequest request) {
         return cardTransactionService.updateStatus(id, request);
+    }
+
+    @GetMapping("/{id}/converted")
+    public ConversionResponse converted(@PathVariable UUID id,
+            @RequestParam(defaultValue = "MYR") @IsoCurrency String to) {
+        return conversionService.convert(id, to);
     }
 }
