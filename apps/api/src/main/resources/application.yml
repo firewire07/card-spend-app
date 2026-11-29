@@ -1,3 +1,7 @@
+
+springdoc:
+  override-with-generic-response: false
+
 spring:
   application:
     name: card-spend-api
