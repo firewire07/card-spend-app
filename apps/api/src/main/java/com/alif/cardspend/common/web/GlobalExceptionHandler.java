@@ -1,14 +1,22 @@
 package com.alif.cardspend.common.web;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.core.MethodParameter;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.method.ParameterErrors;
+import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import com.alif.cardspend.common.exception.NotFoundException;
@@ -68,6 +76,35 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "Request body is missing or malformed", request);
     }
 
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    ResponseEntity<ApiError> handleMethodValidation(HandlerMethodValidationException ex, HttpServletRequest request) {
+        List<ApiError.FieldViolation> violations = new ArrayList<>();
+        for (ParameterValidationResult result : ex.getParameterValidationResults()) {
+            if (result instanceof ParameterErrors errors) {
+                errors.getFieldErrors().forEach(error -> violations.add(new ApiError.FieldViolation(error.getField(), error.getDefaultMessage())));
+            } else {
+                String name = parameterName(result.getMethodParameter());
+                result.getResolvableErrors().forEach(error -> violations.add(new ApiError.FieldViolation(name, error.getDefaultMessage())));
+            }
+        }
+
+        ApiError body = ApiError.of(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Request validation failed", request.getRequestURI(), violations);
+
+        return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    ResponseEntity<ApiError> handleMissingHeader(MissingRequestHeaderException ex, HttpServletRequest request) {
+        String message = "Required header '" + ex.getHeaderName() + "' is missing";
+
+        return build(HttpStatus.BAD_REQUEST, "MISSING_HEADER", message, request);
+    }
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ResponseEntity<ApiError> handleOptimisticLocking(OptimisticLockingFailureException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, "CONCURRENT_MODIFICATION", "The record was changed by another request. Reload it and try again.", request);
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiError> handleOther(Exception ex, HttpServletRequest request) {
         if (ex instanceof ErrorResponse errorResponse) {
@@ -82,5 +119,15 @@ public class GlobalExceptionHandler {
     private ResponseEntity<ApiError> build(HttpStatus status, String code, String message, HttpServletRequest request) {
         return ResponseEntity.status(status)
                 .body(ApiError.of(status, code, message, request.getRequestURI()));
+    }
+
+    private String parameterName(MethodParameter parameter) {
+        RequestHeader header = parameter.getParameterAnnotation(RequestHeader.class);
+
+        if (header != null && !header.value().isEmpty()) {
+            return header.value();
+        }
+
+        return parameter.getParameterName();
     }
 }
