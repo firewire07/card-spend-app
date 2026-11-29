@@ -7,7 +7,7 @@ import org.springframework.data.domain.Sort;
 
 import com.alif.cardspend.common.exception.BadRequestException;
 
-public class SortGuard {
+public final class SortGuard {
 
     private SortGuard() {
     }

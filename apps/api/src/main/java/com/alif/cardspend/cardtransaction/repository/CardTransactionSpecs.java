@@ -6,7 +6,7 @@ import org.springframework.data.jpa.domain.Specification;
 
 import com.alif.cardspend.cardtransaction.entity.CardTransaction;
 
-public class CardTransactionSpecs {
+public final class CardTransactionSpecs {
 
     private CardTransactionSpecs() {}
 

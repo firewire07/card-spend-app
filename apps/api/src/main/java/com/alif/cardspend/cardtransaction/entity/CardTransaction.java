@@ -42,7 +42,7 @@ public class CardTransaction {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "merchant_id", nullable = false, unique = true, updatable = false)
+    @JoinColumn(name = "merchant_id", nullable = false, updatable = false)
     private Merchant merchant;
 
     @Column(name = "idempotency_key", nullable = false, unique = true, length = 100, updatable = false)
