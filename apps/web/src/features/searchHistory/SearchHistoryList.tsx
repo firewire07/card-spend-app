@@ -1,0 +1,50 @@
+import HistoryIcon from '@mui/icons-material/History'
+import PlaceIcon from '@mui/icons-material/Place'
+import Button from '@mui/material/Button'
+import List from '@mui/material/List'
+import ListItem from '@mui/material/ListItem'
+import ListItemIcon from '@mui/material/ListItemIcon'
+import ListItemText from '@mui/material/ListItemText'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+
+import { useAppDispatch, useAppSelector } from '../../app/hooks'
+import { historyCleared, selectSearchHistory } from './searchHistorySlice'
+
+const timeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+
+export function SearchHistoryList() {
+  const dispatch = useAppDispatch()
+  const items = useAppSelector(selectSearchHistory)
+
+  return (
+    <>
+      <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+        <Typography variant="subtitle1" component="h2">
+          Your searches
+        </Typography>
+        <Button size="small" disabled={items.length === 0} onClick={() => dispatch(historyCleared())}>
+          Clear
+        </Button>
+      </Stack>
+
+      {items.length === 0 ? (
+        <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
+          Searches you try show up here.
+        </Typography>
+      ) : (
+        <List dense>
+          {items.map((entry) => (
+            <ListItem key={entry.id} disableGutters>
+              <ListItemIcon sx={{ minWidth: 36 }}>{entry.placeId ? <PlaceIcon /> : <HistoryIcon />}</ListItemIcon>
+              <ListItemText
+                primary={entry.placeName ?? entry.query}
+                secondary={timeFormat.format(new Date(entry.searchedAt))}
+              />
+            </ListItem>
+          ))}
+        </List>
+      )}
+    </>
+  )
+}
