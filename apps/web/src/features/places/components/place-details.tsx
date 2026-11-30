@@ -3,11 +3,16 @@ import Chip from '@mui/material/Chip'
 import LinearProgress from '@mui/material/LinearProgress'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import type { ReactNode } from 'react'
 
 import { selectSelectedPlace, selectSelectionStatus } from '@/features/places/stores/places-slice'
 import { useAppSelector } from '@/hooks/redux'
 
-export function PlaceDetails() {
+interface PlaceDetailsProps {
+  action?: ReactNode
+}
+
+export function PlaceDetails({ action }: PlaceDetailsProps) {
   const place = useAppSelector(selectSelectedPlace)
   const status = useAppSelector(selectSelectionStatus)
 
@@ -22,7 +27,7 @@ export function PlaceDetails() {
     )
   }
   return (
-    <Stack spacing={0.5}>
+    <Stack spacing={1}>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
         <Typography variant="h6" component="h3">
           {place.name}
@@ -34,6 +39,7 @@ export function PlaceDetails() {
           {place.address}
         </Typography>
       )}
+      {action}
       {status === 'failed' && <Alert severity="warning">Showing the last place that loaded.</Alert>}
     </Stack>
   )

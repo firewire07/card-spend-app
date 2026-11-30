@@ -10,3 +10,12 @@ export interface Merchant {
   category: MerchantCategory
   createdAt: string
 }
+
+export interface NewMerchant {
+  googlePlaceId: string
+  name: string
+  address: string | null
+  latitude: number
+  longitude: number
+  placeType: string | null
+}

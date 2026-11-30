@@ -114,6 +114,38 @@
     },
     {
       "files": [
+        "src/features/card-transactions/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\./",
+                "message": "Use the @/ alias instead of ../ imports."
+              },
+              {
+                "group": [
+                  "@/app/**"
+                ],
+                "allowTypeImports": true,
+                "message": "Features must not import from src/app."
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/card-transactions/**"
+                ],
+                "message": "Features must not import other features. Compose them in src/app instead."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
         "src/features/merchants/**"
       ],
       "rules": {

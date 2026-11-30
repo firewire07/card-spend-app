@@ -64,6 +64,30 @@ services:
       start_period: 40s
     restart: unless-stopped
 
+  web:
+    build:
+      context: ./apps/web
+      args:
+        VITE_GOOGLE_MAP_ID: "${VITE_GOOGLE_MAP_ID:-}"
+      secrets:
+        - google_maps_key
+    image: card-spend-web:local
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-80}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+secrets:
+  google_maps_key:
+    environment: VITE_GOOGLE_MAPS_API_KEY
+
 volumes:
   mssql_data:
   api_logs:

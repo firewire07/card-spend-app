@@ -1,30 +1,28 @@
-import Alert from '@mui/material/Alert'
 import Chip from '@mui/material/Chip'
 import CircularProgress from '@mui/material/CircularProgress'
 import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
+import ListItemButton from '@mui/material/ListItemButton'
 import ListItemText from '@mui/material/ListItemText'
 import Pagination from '@mui/material/Pagination'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 
+import { ApiErrorAlert } from '@/components/api-error-alert'
 import { useGetMerchantsQuery } from '@/features/merchants/api/merchants-api'
-import type { MerchantCategory } from '@/features/merchants/types'
+import { categoryLabels } from '@/features/merchants/utils/category-labels'
 
 const PAGE_SIZE = 10
 
-const categoryLabels: Record<MerchantCategory, string> = {
-  FOOD: 'Food & drink',
-  FUEL: 'Fuel',
-  ATM: 'ATM & bank',
-  RETAIL: 'Retail',
-  OTHER: 'Other',
-}
-
 const savedAt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 
-export function MerchantList() {
+interface MerchantListProps {
+  selectedId?: string
+  onSelect: (merchantId: string) => void
+}
+
+export function MerchantList({ selectedId, onSelect }: MerchantListProps) {
   const [page, setPage] = useState(0)
   const { data, error, isLoading, isFetching } = useGetMerchantsQuery({ page, size: PAGE_SIZE })
 
@@ -37,12 +35,7 @@ export function MerchantList() {
   }
 
   if (error) {
-    return (
-      <Alert severity="error">
-        Could not load saved merchants: {error.message ?? 'unknown error'}
-        {'correlationId' in error && error.correlationId ? ` (reference ${error.correlationId})` : ''}
-      </Alert>
-    )
+    return <ApiErrorAlert error={error} action="load saved merchants" />
   }
 
   if (!data || data.totalElements === 0) {
@@ -59,15 +52,21 @@ export function MerchantList() {
         {data.content.map((merchant) => (
           <ListItem
             key={merchant.id}
-            disableGutters
+            disablePadding
             secondaryAction={<Chip size="small" variant="outlined" label={categoryLabels[merchant.category]} />}
           >
-            <ListItemText
-              primary={merchant.name}
-              secondary={[merchant.address, `saved ${savedAt.format(new Date(merchant.createdAt))}`]
-                .filter(Boolean)
-                .join(' · ')}
-            />
+            <ListItemButton
+              selected={merchant.id === selectedId}
+              onClick={() => onSelect(merchant.id)}
+              sx={{ borderRadius: 1 }}
+            >
+              <ListItemText
+                primary={merchant.name}
+                secondary={[merchant.address, `saved ${savedAt.format(new Date(merchant.createdAt))}`]
+                  .filter(Boolean)
+                  .join(' · ')}
+              />
+            </ListItemButton>
           </ListItem>
         ))}
       </List>

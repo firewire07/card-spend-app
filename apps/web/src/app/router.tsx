@@ -22,7 +22,7 @@ const router = createBrowserRouter([
             lazy: async () => ({ Component: (await import('./routes/home')).HomeRoute }),
           },
           {
-            path: 'merchants',
+            path: 'merchants/:merchantId?',
             lazy: async () => ({ Component: (await import('./routes/merchants')).MerchantsRoute }),
           },
           {

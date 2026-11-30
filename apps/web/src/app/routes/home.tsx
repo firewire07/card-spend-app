@@ -5,18 +5,33 @@ import Typography from '@mui/material/Typography'
 import { APIProvider } from '@vis.gl/react-google-maps'
 
 import { env } from '@/config/env'
+import { SaveMerchantButton } from '@/features/merchants/components/save-merchant-button'
+import type { NewMerchant } from '@/features/merchants/types'
 import { PlaceDetails } from '@/features/places/components/place-details'
 import { PlaceMap } from '@/features/places/components/place-map'
 import { SearchBox } from '@/features/places/components/search-box'
-import { queryChanged } from '@/features/places/stores/places-slice'
+import { queryChanged, selectSelectedPlace } from '@/features/places/stores/places-slice'
 import { fetchSuggestions, selectPlace } from '@/features/places/stores/places-thunks'
+import type { PlaceDetails as Place } from '@/features/places/types'
 import { SearchHistoryList } from '@/features/search-history/components/search-history-list'
 import type { SearchEntry } from '@/features/search-history/types'
-import { useAppDispatch } from '@/hooks/redux'
+import { useAppDispatch, useAppSelector } from '@/hooks/redux'
 import { GOOGLE_MAPS_REGION } from '@/lib/google-maps'
+
+function toNewMerchant(place: Place): NewMerchant {
+  return {
+    googlePlaceId: place.placeId,
+    name: place.name,
+    address: place.address,
+    latitude: place.location.lat,
+    longitude: place.location.lng,
+    placeType: place.primaryType,
+  }
+}
 
 export function HomeRoute() {
   const dispatch = useAppDispatch()
+  const place = useAppSelector(selectSelectedPlace)
 
   function rerunSearch(entry: SearchEntry) {
     if (entry.placeId) {
@@ -37,7 +52,9 @@ export function HomeRoute() {
           <APIProvider apiKey={env.googleMapsApiKey} region={GOOGLE_MAPS_REGION}>
             <Stack spacing={2}>
               <SearchBox />
-              <PlaceDetails />
+              <PlaceDetails
+                action={place && <SaveMerchantButton key={place.placeId} merchant={toNewMerchant(place)} />}
+              />
               <PlaceMap />
             </Stack>
           </APIProvider>
