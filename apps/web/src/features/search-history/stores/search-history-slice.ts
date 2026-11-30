@@ -6,7 +6,16 @@ export interface SearchHistoryState {
   items: SearchEntry[] // newest first
 }
 
+const MAX_ITEMS = 20
+
 const initialState: SearchHistoryState = { items: [] }
+
+function isSameSearch(a: NewSearch, b: NewSearch) {
+  if (a.placeId || b.placeId) {
+    return a.placeId === b.placeId
+  }
+  return a.query.toLowerCase() === b.query.toLowerCase()
+}
 
 const searchHistorySlice = createSlice({
   name: 'searchHistory',
@@ -14,7 +23,9 @@ const searchHistorySlice = createSlice({
   reducers: {
     searchRecorded: {
       reducer(state, action: PayloadAction<SearchEntry>) {
-        state.items.unshift(action.payload)
+        // A repeated search moves to the top instead of appearing twice.
+        const others = state.items.filter((item) => !isSameSearch(item, action.payload))
+        state.items = [action.payload, ...others].slice(0, MAX_ITEMS)
       },
       // Reducers must be pure, so the random id and the time are made here, when the action is created.
       prepare(search: NewSearch) {

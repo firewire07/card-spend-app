@@ -1,6 +1,8 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
 import { setupListeners } from '@reduxjs/toolkit/query'
 
+import { createGooglePlacesClient } from '@/features/places/api/places-client'
+import placesReducer from '@/features/places/stores/places-slice'
 import {
   loadSearchHistory,
   persistSearchHistory,
@@ -8,11 +10,12 @@ import {
 import searchHistoryReducer from '@/features/search-history/stores/search-history-slice'
 import { baseApi } from '@/lib/base-api'
 import { listenerMiddleware } from '@/lib/listener-middleware'
+import { recordSearchesInHistory } from './listeners'
 
-// The app layer is the only place that knows every feature: it combines their reducers into one store.
 const rootReducer = combineReducers({
+  places: placesReducer,
   searchHistory: searchHistoryReducer,
-  [baseApi.reducerPath]: baseApi.reducer, // RTK Query cache for our API
+  [baseApi.reducerPath]: baseApi.reducer, // RTK Query cache
 })
 
 export const store = configureStore({
@@ -21,11 +24,15 @@ export const store = configureStore({
     searchHistory: { items: loadSearchHistory() },
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().prepend(listenerMiddleware.middleware).concat(baseApi.middleware),
+    getDefaultMiddleware({
+      thunk: { extraArgument: { placesClient: createGooglePlacesClient() } },
+    })
+      .prepend(listenerMiddleware.middleware)
+      .concat(baseApi.middleware),
 })
 
 persistSearchHistory()
-// Lets queries opt in to refetching when the tab regains focus or the network comes back.
+recordSearchesInHistory()
 setupListeners(store.dispatch)
 
 export type RootState = ReturnType<typeof rootReducer>
