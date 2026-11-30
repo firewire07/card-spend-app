@@ -50,21 +50,23 @@ export function MerchantList({ selectedId, onSelect }: MerchantListProps) {
     <Stack spacing={2}>
       <List dense sx={{ opacity: isFetching ? 0.5 : 1, transition: 'opacity 150ms' }}>
         {data.content.map((merchant) => (
-          <ListItem
-            key={merchant.id}
-            disablePadding
-            secondaryAction={<Chip size="small" variant="outlined" label={categoryLabels[merchant.category]} />}
-          >
+          <ListItem key={merchant.id} disablePadding>
             <ListItemButton
               selected={merchant.id === selectedId}
               onClick={() => onSelect(merchant.id)}
-              sx={{ borderRadius: 1 }}
+              sx={{ borderRadius: 1, gap: 1 }}
             >
               <ListItemText
                 primary={merchant.name}
                 secondary={[merchant.address, `saved ${savedAt.format(new Date(merchant.createdAt))}`]
                   .filter(Boolean)
                   .join(' · ')}
+              />
+              <Chip
+                size="small"
+                variant="outlined"
+                label={categoryLabels[merchant.category]}
+                sx={{ flexShrink: 0 }}
               />
             </ListItemButton>
           </ListItem>

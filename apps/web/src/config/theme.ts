@@ -6,4 +6,9 @@ export const theme = createTheme({
     secondary: { main: '#f2b705' },
   },
   shape: { borderRadius: 8 },
+  typography: {
+    fontFamily: '"Lato", "Helvetica", "Arial", sans-serif',
+    // Lato has no 500 weight, which MUI uses for buttons, tabs and table headers.
+    fontWeightMedium: 700,
+  },
 })

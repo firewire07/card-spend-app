@@ -8,10 +8,8 @@ import Toolbar from '@mui/material/Toolbar'
 import Typography from '@mui/material/Typography'
 import { NavLink, Outlet, useNavigation } from 'react-router'
 
-import { ApiStatus } from '@/features/api-status/components/api-status'
-
 // NavLink adds the "active" class to the link for the current page.
-const navButtonSx = { '&.active': { bgcolor: 'rgba(255, 255, 255, 0.16)' } }
+const navButtonSx = { whiteSpace: 'nowrap', '&.active': { bgcolor: 'rgba(255, 255, 255, 0.16)' } }
 
 export function RootLayout() {
   // "loading" while a lazy page chunk downloads after a click.
@@ -22,17 +20,22 @@ export function RootLayout() {
       <AppBar position="relative" elevation={0}>
         <Toolbar sx={{ gap: 1 }}>
           <CreditCardIcon />
-          <Typography variant="h6" component="h1" sx={{ mr: 2 }}>
+          <Typography
+            variant="h6"
+            component="h1"
+            sx={{ mr: 2, whiteSpace: 'nowrap', display: { xs: 'none', sm: 'block' } }}
+          >
             Card Spend
           </Typography>
           <Button color="inherit" component={NavLink} to="/" end sx={navButtonSx}>
             Search
           </Button>
           <Button color="inherit" component={NavLink} to="/merchants" sx={navButtonSx}>
-            Saved merchants
+            Merchants
           </Button>
-          <Box sx={{ flexGrow: 1 }} />
-          <ApiStatus />
+          <Button color="inherit" component={NavLink} to="/transactions" sx={navButtonSx}>
+            Transactions
+          </Button>
         </Toolbar>
         {navigation.state === 'loading' && (
           <LinearProgress color="secondary" sx={{ position: 'absolute', bottom: 0, left: 0, right: 0 }} />

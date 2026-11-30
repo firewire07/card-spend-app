@@ -4,7 +4,7 @@ import type { AxiosRequestConfig } from 'axios'
 import type { ApiError } from '@/types/api'
 import { api, ApiRequestError, toApiError } from './api-client'
 
-export type AxiosQueryArgs = Pick<AxiosRequestConfig, 'url' | 'method' | 'params' | 'data'>
+export type AxiosQueryArgs = Pick<AxiosRequestConfig, 'url' | 'method' | 'params' | 'data' | 'headers'>
 
 // RTK Query calls this for every endpoint, so all requests go through the one axios instance
 // and its interceptors (correlation id, error mapping). The signal lets RTK Query cancel requests.
@@ -23,6 +23,6 @@ export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: axiosBaseQuery,
   // A mutation that invalidates 'Merchant' makes every query that provides 'Merchant' refetch.
-  tagTypes: ['Merchant'],
+  tagTypes: ['Merchant', 'Transaction'],
   endpoints: () => ({}),
 })

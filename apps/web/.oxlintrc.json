@@ -82,38 +82,6 @@
     },
     {
       "files": [
-        "src/features/api-status/**"
-      ],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "regex": "^\\.\\./",
-                "message": "Use the @/ alias instead of ../ imports."
-              },
-              {
-                "group": [
-                  "@/app/**"
-                ],
-                "allowTypeImports": true,
-                "message": "Features must not import from src/app."
-              },
-              {
-                "group": [
-                  "@/features/**",
-                  "!@/features/api-status/**"
-                ],
-                "message": "Features must not import other features. Compose them in src/app instead."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": [
         "src/features/card-transactions/**"
       ],
       "rules": {

@@ -8,14 +8,9 @@ import Typography from '@mui/material/Typography'
 
 import { ApiErrorAlert } from '@/components/api-error-alert'
 import { useGetTransactionsQuery } from '@/features/card-transactions/api/card-transactions-api'
+import { formatAmount, formatDateTime } from '@/features/card-transactions/utils/format'
 
 const RECENT_COUNT = 10
-
-const transactedAt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-
-function formatAmount(amount: number, currency: string) {
-  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount)
-}
 
 interface RecentTransactionsProps {
   merchantId: string
@@ -72,7 +67,7 @@ export function RecentTransactions({ merchantId }: RecentTransactionsProps) {
             >
               <ListItemText
                 primary={`Card •••• ${transaction.cardLast4}`}
-                secondary={transactedAt.format(new Date(transaction.transactedAt))}
+                secondary={formatDateTime(transaction.transactedAt)}
               />
             </ListItem>
           )
