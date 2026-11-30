@@ -1,7 +1,8 @@
 import { isAnyOf } from '@reduxjs/toolkit'
 
-import { startAppListening } from '../../app/listenerMiddleware'
-import { historyCleared, searchRecorded, type SearchEntry } from './searchHistorySlice'
+import type { SearchEntry } from '@/features/search-history/types'
+import { startAppListening } from '@/lib/listener-middleware'
+import { historyCleared, searchRecorded } from './search-history-slice'
 
 const STORAGE_KEY = 'card-spend.search-history'
 
@@ -14,7 +15,6 @@ export function loadSearchHistory(): SearchEntry[] {
   }
 }
 
-// Like an NgRx effect that doesn't dispatch: after a history action, write the new list to localStorage.
 export function persistSearchHistory() {
   startAppListening({
     matcher: isAnyOf(searchRecorded, historyCleared),

@@ -3,18 +3,17 @@ import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
 import { useState, type KeyboardEvent } from 'react'
 
-import { useAppDispatch } from '../../app/hooks'
-import { searchRecorded } from '../searchHistory/searchHistorySlice'
+interface SearchBoxProps {
+  onSearch: (query: string) => void
+}
 
-// B2 turns this into an Autocomplete with Google suggestions; Enter on free text still records a search.
-export function SearchBox() {
-  const dispatch = useAppDispatch()
+export function SearchBox({ onSearch }: SearchBoxProps) {
   const [query, setQuery] = useState('')
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     const trimmed = query.trim()
     if (event.key === 'Enter' && trimmed) {
-      dispatch(searchRecorded({ query: trimmed }))
+      onSearch(trimmed)
       setQuery('')
     }
   }

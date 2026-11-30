@@ -1,6 +1,5 @@
 import { createListenerMiddleware } from '@reduxjs/toolkit'
-
-import type { AppDispatch, RootState } from './store'
+import type { AppDispatch, RootState } from '@/app/store'
 
 export const listenerMiddleware = createListenerMiddleware()
 

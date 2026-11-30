@@ -1,9 +1,216 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
+  "plugins": [
+    "react",
+    "typescript",
+    "oxc",
+    "unicorn",
+    "import"
+  ],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ],
+    "import/no-cycle": [
+      "error",
+      {
+        "ignoreTypes": true
+      }
+    ],
+    "import/no-duplicates": "error",
+    "import/first": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "regex": "^\\.\\./",
+            "message": "Use the @/ alias instead of ../ imports."
+          }
+        ]
+      }
+    ]
   },
-  "ignorePatterns": ["dist", "node_modules"]
+  "overrides": [
+    {
+      "files": [
+        "src/**"
+      ],
+      "rules": {
+        "unicorn/filename-case": [
+          "error",
+          {
+            "case": "kebabCase"
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/components/**",
+        "src/config/**",
+        "src/hooks/**",
+        "src/lib/**",
+        "src/types/**",
+        "src/utils/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\./",
+                "message": "Use the @/ alias instead of ../ imports."
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "@/app/**"
+                ],
+                "allowTypeImports": true,
+                "message": "Shared code must not import features or app code (type-only imports are fine)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/api-status/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\./",
+                "message": "Use the @/ alias instead of ../ imports."
+              },
+              {
+                "group": [
+                  "@/app/**"
+                ],
+                "allowTypeImports": true,
+                "message": "Features must not import from src/app."
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/api-status/**"
+                ],
+                "message": "Features must not import other features. Compose them in src/app instead."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/merchants/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\./",
+                "message": "Use the @/ alias instead of ../ imports."
+              },
+              {
+                "group": [
+                  "@/app/**"
+                ],
+                "allowTypeImports": true,
+                "message": "Features must not import from src/app."
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/merchants/**"
+                ],
+                "message": "Features must not import other features. Compose them in src/app instead."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/places/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\./",
+                "message": "Use the @/ alias instead of ../ imports."
+              },
+              {
+                "group": [
+                  "@/app/**"
+                ],
+                "allowTypeImports": true,
+                "message": "Features must not import from src/app."
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/places/**"
+                ],
+                "message": "Features must not import other features. Compose them in src/app instead."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/search-history/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\./",
+                "message": "Use the @/ alias instead of ../ imports."
+              },
+              {
+                "group": [
+                  "@/app/**"
+                ],
+                "allowTypeImports": true,
+                "message": "Features must not import from src/app."
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/search-history/**"
+                ],
+                "message": "Features must not import other features. Compose them in src/app instead."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "dist",
+    "node_modules"
+  ]
 }

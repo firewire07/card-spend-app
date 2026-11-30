@@ -8,8 +8,8 @@ import ListItemText from '@mui/material/ListItemText'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 
-import { useAppDispatch, useAppSelector } from '../../app/hooks'
-import { historyCleared, selectSearchHistory } from './searchHistorySlice'
+import { historyCleared, selectSearchHistory } from '@/features/search-history/stores/search-history-slice'
+import { useAppDispatch, useAppSelector } from '@/hooks/redux'
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import reducer, { historyCleared, searchRecorded, type SearchHistoryState } from './searchHistorySlice'
+import reducer, { historyCleared, searchRecorded, type SearchHistoryState } from './search-history-slice'
 
 describe('searchHistory slice', () => {
   it('puts the newest search first, with an id and a time', () => {
