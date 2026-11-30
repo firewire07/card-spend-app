@@ -32,9 +32,6 @@ fx:
   connect-timeout: 2s
   read-timeout: 3s
 
-server:
-  port: 8081
-
 management:
   endpoints:
     web:

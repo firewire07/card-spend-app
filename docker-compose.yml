@@ -35,5 +35,35 @@ services:
         /opt/mssql-tools18/bin/sqlcmd -S db -U sa -P "$$MSSQL_SA_PASSWORD" -C -b -Q "IF DB_ID(N'$$MSSQL_DB') IS NULL CREATE DATABASE [$$MSSQL_DB];"
     restart: "no"
 
+
+  api:
+    build:
+      context: ./apps/api
+    image: card-spend-api:local
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      # Inside the Compose network the database is "db" on its container port, whatever .env says for the host.
+      DB_HOST: db
+      DB_PORT: "1433"
+      MSSQL_DB: "${MSSQL_DB:-TESTDB}"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
+      FX_BASE_URL: "${FX_BASE_URL:-https://api.frankfurter.dev/v1}"
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    volumes:
+      - api_logs:/app/logs
+    healthcheck:
+      # The JRE image has no curl; bash's /dev/tcp sends the request. /actuator/health answers 503 when DOWN.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+
 volumes:
   mssql_data:
+  api_logs:
