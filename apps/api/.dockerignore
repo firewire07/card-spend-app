@@ -1,0 +1,9 @@
+# Only the sources the build needs; keeps the build context small and secrets out of it.
+target/
+logs/
+.env
+.env.*
+.idea/
+.vscode/
+*.iml
+.DS_Store
