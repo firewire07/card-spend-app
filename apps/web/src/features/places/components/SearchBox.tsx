@@ -3,8 +3,8 @@ import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
 import { useState, type KeyboardEvent } from 'react'
 
-import { useAppDispatch } from '../../../app/hooks'
-import { searchRecorded } from '../../searchHistory'
+import { useAppDispatch } from '@/hooks/redux'
+import { searchRecorded } from '@/features/search-history/stores/search-history-slice'
 
 export function SearchBox() {
   const dispatch = useAppDispatch()

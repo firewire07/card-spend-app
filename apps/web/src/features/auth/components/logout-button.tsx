@@ -1,5 +1,4 @@
 import LogoutIcon from '@mui/icons-material/Logout'
-import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 
 import { useLogoutMutation } from '@/features/auth/api/auth-api'
