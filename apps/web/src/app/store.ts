@@ -11,8 +11,10 @@ import searchHistoryReducer from '@/features/search-history/stores/search-histor
 import { baseApi } from '@/lib/base-api'
 import { listenerMiddleware } from '@/lib/listener-middleware'
 import { recordSearchesInHistory } from './listeners'
+import authReducer from '@/lib/auth-slice'
 
 const rootReducer = combineReducers({
+  auth: authReducer,
   places: placesReducer,
   searchHistory: searchHistoryReducer,
   [baseApi.reducerPath]: baseApi.reducer, // RTK Query cache
