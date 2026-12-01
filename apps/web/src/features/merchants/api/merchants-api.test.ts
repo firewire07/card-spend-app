@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { merchantsApi } from '@/features/merchants/api/merchants-api'
 import type { Merchant, NewMerchant } from '@/features/merchants/types'
 import { api, ApiRequestError } from '@/lib/api-client'
+import authReducer from '@/lib/auth-slice'
 import { baseApi } from '@/lib/base-api'
 import type { Page } from '@/types/api'
 
@@ -34,7 +35,7 @@ function pageOf(content: Merchant[]): Page<Merchant> {
 
 function setup() {
   return configureStore({
-    reducer: { [baseApi.reducerPath]: baseApi.reducer },
+    reducer: { auth: authReducer, [baseApi.reducerPath]: baseApi.reducer },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(baseApi.middleware),
   })
 }

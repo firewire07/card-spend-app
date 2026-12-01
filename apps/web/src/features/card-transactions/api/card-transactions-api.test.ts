@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cardTransactionsApi } from '@/features/card-transactions/api/card-transactions-api'
 import type { CardTransaction } from '@/features/card-transactions/types'
 import { api, ApiRequestError } from '@/lib/api-client'
+import authReducer from '@/lib/auth-slice'
 import { baseApi } from '@/lib/base-api'
 import type { Page } from '@/types/api'
 
@@ -32,7 +33,7 @@ const emptyPage: Page<CardTransaction> = {
 
 function setup() {
   return configureStore({
-    reducer: { [baseApi.reducerPath]: baseApi.reducer },
+    reducer: { auth: authReducer, [baseApi.reducerPath]: baseApi.reducer },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(baseApi.middleware),
   })
 }
