@@ -20,6 +20,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import com.alif.cardspend.common.exception.NotFoundException;
+import com.alif.cardspend.common.exception.UnauthorizedException;
 import com.alif.cardspend.common.exception.UnprocessableException;
 import com.alif.cardspend.common.exception.UpstreamTimeoutException;
 import com.alif.cardspend.common.exception.UpstreamUnavailableException;
@@ -41,6 +42,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     ResponseEntity<ApiError> handleConflict(ConflictException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, ex.getCode(), ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    ResponseEntity<ApiError> handleUnauthorized(UnauthorizedException ex, HttpServletRequest request) {
+        return build(HttpStatus.UNAUTHORIZED, ex.getCode(), ex.getMessage(), request);
     }
 
     @ExceptionHandler(BadRequestException.class)

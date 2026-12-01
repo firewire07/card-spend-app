@@ -41,6 +41,7 @@ public class CardTransactionConversionService {
     private static ConversionResponse response(CardTransactionResponse transaction, String to, BigDecimal rate,
             LocalDate rateDate) {
         int scale = Currency.getInstance(to).getDefaultFractionDigits();
+        // Convert and round to the nearest cent
         BigDecimal converted = transaction.amount().multiply(rate).setScale(scale, RoundingMode.HALF_EVEN);
         return new ConversionResponse(
                 transaction.id(),

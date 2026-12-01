@@ -51,6 +51,10 @@ services:
       MSSQL_DB: "${MSSQL_DB:-TESTDB}"
       MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
       FX_BASE_URL: "${FX_BASE_URL:-https://api.frankfurter.dev/v1}"
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in .env}"
+      APP_USER_EMAIL: "${APP_USER_EMAIL:?Set APP_USER_EMAIL in .env}"
+      APP_USER_PASSWORD: "${APP_USER_PASSWORD:?Set APP_USER_PASSWORD in .env}"
+      AUTH_COOKIE_SECURE: "${AUTH_COOKIE_SECURE:-false}"
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
     volumes:

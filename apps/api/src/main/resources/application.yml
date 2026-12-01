@@ -27,6 +27,20 @@ spring:
     caffeine:
       spec: maximumSize=1000,expireAfterWrite=1h,recordStats
 
+auth:
+  jwt:
+    secret: ${JWT_SECRET:}
+    access-ttl: 15m
+  refresh:
+    ttl: 7d
+    cookie-name: refresh_token
+    cookie-secure: ${AUTH_COOKIE_SECURE:false}
+
+app:
+  seed-user:
+    email: ${APP_USER_EMAIL:}
+    password: ${APP_USER_PASSWORD:}
+
 fx:
   base-url: ${FX_BASE_URL:https://api.frankfurter.dev/v1}
   connect-timeout: 2s

@@ -33,12 +33,13 @@ import com.alif.cardspend.common.exception.NotFoundException;
 import com.alif.cardspend.common.exception.UnprocessableException;
 import com.alif.cardspend.common.exception.UpstreamTimeoutException;
 import com.alif.cardspend.common.exception.UpstreamUnavailableException;
+import com.alif.cardspend.support.SignedInWebMvc;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
 @WebMvcTest(GlobalExceptionHandlerTest.ThrowingController.class)
-@Import(GlobalExceptionHandlerTest.ThrowingController.class)
+@Import({ GlobalExceptionHandlerTest.ThrowingController.class, SignedInWebMvc.class })
 class GlobalExceptionHandlerTest {
 
     private static final String SECRET = "jdbc:sqlserver://db;password=hunter2";

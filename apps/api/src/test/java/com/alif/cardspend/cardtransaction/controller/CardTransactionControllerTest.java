@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
@@ -33,9 +34,11 @@ import com.alif.cardspend.cardtransaction.service.CardTransactionService;
 import com.alif.cardspend.cardtransaction.service.CreateOutcome;
 import com.alif.cardspend.common.exception.NotFoundException;
 import com.alif.cardspend.common.exception.UpstreamUnavailableException;
+import com.alif.cardspend.support.SignedInWebMvc;
 import com.alif.cardspend.support.TestData;
 
 @WebMvcTest(CardTransactionController.class)
+@Import(SignedInWebMvc.class)
 class CardTransactionControllerTest {
 
     private static final String VALID_BODY = """

@@ -9,11 +9,13 @@ import org.springframework.test.util.ReflectionTestUtils;
 import com.alif.cardspend.cardtransaction.entity.CardTransaction;
 import com.alif.cardspend.merchant.entity.Merchant;
 import com.alif.cardspend.merchant.entity.MerchantCategory;
+import com.alif.cardspend.user.entity.User;
 
 public final class TestData {
 
     public static final UUID MERCHANT_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
     public static final UUID TRANSACTION_ID = UUID.fromString("22222222-2222-2222-2222-222222222222");
+    public static final UUID USER_ID = UUID.fromString("33333333-3333-3333-3333-333333333333");
     public static final Instant TRANSACTED_AT = Instant.parse("2026-11-03T04:00:00Z");
 
     private TestData() {
@@ -32,5 +34,11 @@ public final class TestData {
                 currency, TRANSACTED_AT);
         ReflectionTestUtils.setField(transaction, "id", TRANSACTION_ID);
         return transaction;
+    }
+
+    public static User user(String passwordHash) {
+        User user = new User("demo@example.com", passwordHash);
+        ReflectionTestUtils.setField(user, "id", USER_ID);
+        return user;
     }
 }

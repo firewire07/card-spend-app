@@ -10,6 +10,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 import org.springframework.web.util.ContentCachingResponseWrapper;
 
+import com.alif.cardspend.common.web.ApiPaths;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 public class RequestResponseLoggingFilter extends OncePerRequestFilter {
 
     private static final int MAX_BODY_BYTES = 4096;
+    private static final String REDACTED = "[redacted]";
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -39,13 +42,19 @@ public class RequestResponseLoggingFilter extends OncePerRequestFilter {
             chain.doFilter(cachedRequest, cachedResponse);
         } finally {
             long tookMs = (System.nanoTime() - start) / 1_000_000;
+            boolean hidden = hasSecrets(request);
             log.info("REQUEST {} {} body={}", request.getMethod(), pathWithQuery(request),
-                    body(cachedRequest.getContentAsByteArray()));
+                    hidden ? REDACTED : body(cachedRequest.getContentAsByteArray()));
             log.info("RESPONSE {} {} {} in {} ms body={}", cachedResponse.getStatus(), request.getMethod(),
-                    request.getRequestURI(), tookMs, body(cachedResponse.getContentAsByteArray()));
+                    request.getRequestURI(), tookMs, hidden ? REDACTED : body(cachedResponse.getContentAsByteArray()));
             // The body was only buffered; this sends it on to the client.
             cachedResponse.copyBodyToResponse();
         }
+    }
+
+    // Auth bodies carry passwords and tokens.
+    private static boolean hasSecrets(HttpServletRequest request) {
+        return request.getRequestURI().startsWith(ApiPaths.AUTH + "/");
     }
 
     private static String pathWithQuery(HttpServletRequest request) {
