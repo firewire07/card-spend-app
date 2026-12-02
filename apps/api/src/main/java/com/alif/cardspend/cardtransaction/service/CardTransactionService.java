@@ -15,6 +15,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import com.alif.cardspend.cardtransaction.dto.CardTransactionResponse;
 import com.alif.cardspend.cardtransaction.dto.CreateCardTransactionRequest;
+import com.alif.cardspend.cardtransaction.dto.CreateOutcome;
 import com.alif.cardspend.cardtransaction.dto.UpdateStatusRequest;
 import com.alif.cardspend.cardtransaction.entity.CardTransaction;
 import com.alif.cardspend.cardtransaction.entity.TransactionStatus;

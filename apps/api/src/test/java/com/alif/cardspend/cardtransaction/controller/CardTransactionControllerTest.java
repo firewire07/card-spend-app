@@ -28,10 +28,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.alif.cardspend.cardtransaction.dto.CardTransactionResponse;
+import com.alif.cardspend.cardtransaction.dto.CreateOutcome;
 import com.alif.cardspend.cardtransaction.entity.TransactionStatus;
 import com.alif.cardspend.cardtransaction.service.CardTransactionConversionService;
 import com.alif.cardspend.cardtransaction.service.CardTransactionService;
-import com.alif.cardspend.cardtransaction.service.CreateOutcome;
 import com.alif.cardspend.common.exception.NotFoundException;
 import com.alif.cardspend.common.exception.UpstreamUnavailableException;
 import com.alif.cardspend.support.SignedInWebMvc;
