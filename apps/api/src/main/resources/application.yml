@@ -57,7 +57,7 @@ management:
 
 logging:
   file:
-    name: ${LOG_FILE:logs/api.log}
+    name: ${LOG_FILE:logs/card-spend-api.log}
   pattern:
     correlation: "[%X{correlationId:-}] "
   logback:

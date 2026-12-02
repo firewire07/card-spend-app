@@ -103,10 +103,19 @@ the other requests.
 
 ## Design Notes
 
-- **One repository, two apps.** The API and the web app change together, so one pull request can change an
-endpoint and its client.
+- One repository holds both apps, so one pull request can change an endpoint and the web code that calls it. With separate teams or independent releases, the apps could move to separate repositories, or stay in one with per-folder CI and code owners.
 - **One** `.env`**.** Compose, Spring Boot and Vite read the same file, so a setting is only defined once.
 - **Same origin everywhere.** nginx in Docker and the Vite proxy in development put the web app and the API on one
 origin. That keeps the refresh cookie `SameSite=Strict`, and the API needs no CORS setup.
 - **Secrets stay out of images.** The API gets its settings at runtime. The Google key is passed to the web build  
 as a Docker build secret, so it isn't stored in the image history.
+
+## Assumptions
+
+- The brief gives no business domain. Card spend at merchants was chosen to fit a cards team: merchants come from Google Places, and card transactions are recorded against them.
+- "Mark a place as favourite" is done by saving the place as a merchant through the API.
+- Card transactions are simulated. They are entered through the web app or Postman, not received from a card network.
+- One user, created from `.env` on first start. There is no sign-up, and every signed-in user sees all data.
+- Places are in Malaysia, and converted amounts are shown in MYR.
+- "Local machine DB" is satisfied by SQL Server running in Docker on the same machine.
+- The app runs as a single instance with internet access, for Google Maps and Frankfurter.

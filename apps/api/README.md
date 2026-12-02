@@ -247,7 +247,7 @@ Every error uses the same shape:
 Every request and response is logged to:
 
 ```text
-logs/api.log
+logs/card-spend-api.log
 ```
 
 Each line includes:
@@ -278,6 +278,13 @@ The client has a 2 second connect timeout and a 3 second read timeout. A slow pr
 one `502`, and a currency or date with no published rate returns `422 RATE_NOT_AVAILABLE`. Rates are cached for
 one hour.
 
+### Caching
+
+Rates are cached in memory with Caffeine for one hour, up to 1,000 entries. The rate for a date rarely changes,
+so the API doesn't call Frankfurter again for the same rate. This makes conversions faster and reduces calls to
+the provider. Caffeine runs inside the app, so no extra server is needed. With more than one API instance, a
+shared cache such as Redis would be used instead.
+
 ## Postman Collection
 
 Import the collection and the environment from the repository root:
@@ -292,12 +299,18 @@ Login** first. It saves the access token for every other request.
 
 ## Design Notes
 
-- DTOs are Java records. Entities use Lombok, and MapStruct maps between them.
-- Controllers only handle HTTP. Business rules and transaction boundaries live in services.
-- `spring.jpa.open-in-view` is off, and Hibernate only validates the schema. Flyway owns it.
+- DTOs use Java records for immutable request/response models.
+- JPA entities use Lombok with `@Getter` and `@NoArgsConstructor` only. No `@Setter` or `@Data`, so state changes go through entity methods.
+- MapStruct is used for compile-time DTO/entity mapping.
+- Controllers only handle HTTP. Business rules and transaction boundaries are placed in the service layer.
+- Services are `@Transactional(readOnly = true)` by default. Write methods override it.
+- `spring.jpa.open-in-view` is off.
+- The exchange rate API is isolated behind `ExchangeRateProvider`, with Frankfurter as the implementation.
 - Page size is capped at 10, and sorting is limited to an allow-list of fields.
-- Money is `DECIMAL(19,2)` in the database and `BigDecimal` in Java.
-- All timestamps are stored as `DATETIMEOFFSET` and returned in UTC.
+- MSSQL is used because it is common in banks, and its paid editions come with vendor support. PostgreSQL would also fit, since the schema uses only standard types.
+- Database schema is managed by Flyway instead of relying on Hibernate auto-create. Hibernate only validates the schema.
+- Flyway was chosen as the simplest tool for one database and plain SQL migrations. Mistakes are fixed with a new migration, not a rollback. Liquibase would fit better if several database vendors or scripted rollbacks were needed.
+- Swagger UI creates the API docs straight from the code, so the docs are always up to date.
 
 ### Identifier Strategy
 
@@ -328,3 +341,14 @@ Out of scope, and expected in production:
 - Roles and per-user data ownership
 - Rate limiting on login
 - TLS, secrets in a vault, and an audit trail
+
+## Assumptions
+
+- "UPDATE" in the brief is the transaction reversal (`PUT /transactions/{id}/status`). Merchants and transactions are never edited or deleted, so the history stays complete.
+- The 10-record pagination applies to every list endpoint, not only one.
+- Clients only ever send the last 4 card digits. A full card number never reaches the API.
+- Amounts are positive with at most 2 decimals. Conversion only works for currencies Frankfurter(3rd party) publishes.
+- The client supplies the transaction time (`transactedAt`), so past transactions can be recorded.
+- European Central Bank reference rates are good enough for display. They are not settlement rates and include no fees.
+- Merchant details are copied from Google when saved, and are not refreshed later.
+- Idempotency keys do not expire.

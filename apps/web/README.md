@@ -207,3 +207,11 @@ Out of scope, and expected in production:
 - A Content Security Policy and other security headers in nginx
 - Sign-out across tabs
 - End-to-end tests (for example Playwright)
+
+## Assumptions
+
+- "Display all searches that user tries" keeps the last 20 searches, stored per browser in `localStorage`. They are not shared across devices.
+- Redux Thunk is the middleware: `createAsyncThunk` for the place search, and RTK Query, which runs on thunks, for API calls.
+- Place search is limited to Malaysia.
+- Users have a current desktop browser.
+- The Google Maps key has the Maps JavaScript API and Places API enabled.
