@@ -58,7 +58,7 @@ The app reads the `.env` file at the repository root. Vite only exposes variable
 
 | Variable                   | Required                                                                                                                                      | Purpose                                                      |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `VITE_GOOGLE_MAPS_API_KEY` | Yes, for search and the mapGenerate demo key at ([https://developers.google.com/maps/demo-key](https://developers.google.com/maps/demo-key)) | Google Maps JavaScript API key with Places API (New) enabled |
+| `VITE_GOOGLE_MAPS_API_KEY` | Yes, for search and the map Generate demo key at ([https://developers.google.com/maps/demo-key](https://developers.google.com/maps/demo-key)) | Google Maps JavaScript API key with Places API (New) enabled |
 | `VITE_GOOGLE_MAP_ID`       | No                                                                                                                                            | Map style id, default `DEMO_MAP_ID`                          |
 
 Restrict the key to the HTTP referrers `http://localhost:5173/*` (dev) and `http://localhost/*` (Docker). Without a
@@ -210,8 +210,8 @@ Out of scope, and expected in production:
 
 ## Assumptions
 
-- "Display all searches that user tries" keeps the last 20 searches, stored per browser in `localStorage`. They are not shared across devices.
+- Search history panel keeps the last 20 searches, stored per browser in `localStorage`. They are not shared across devices.
 - Redux Thunk is the middleware: `createAsyncThunk` for the place search, and RTK Query, which runs on thunks, for API calls.
-- Place search is limited to Malaysia.
-- Users have a current desktop browser.
+- Place search is limited and set to Malaysia.
+- Web optimise for desktop and not for mobile.
 - The Google Maps key has the Maps JavaScript API and Places API enabled.

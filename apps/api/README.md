@@ -344,11 +344,9 @@ Out of scope, and expected in production:
 
 ## Assumptions
 
-- "UPDATE" in the brief is the transaction reversal (`PUT /transactions/{id}/status`). Merchants and transactions are never edited or deleted, so the history stays complete.
+- Merchants and transactions are never edited or deleted, so the history stays complete.
 - The 10-record pagination applies to every list endpoint, not only one.
-- Clients only ever send the last 4 card digits. A full card number never reaches the API.
-- Amounts are positive with at most 2 decimals. Conversion only works for currencies Frankfurter(3rd party) publishes.
-- The client supplies the transaction time (`transactedAt`), so past transactions can be recorded.
-- European Central Bank reference rates are good enough for display. They are not settlement rates and include no fees.
+- Clients only ever send the last 4 card digits and not full card numbers.
+- Conversion only works for currencies Frankfurter(3rd party) publishes. It is not settlement rates or anything but for reference only.
 - Merchant details are copied from Google when saved, and are not refreshed later.
 - Idempotency keys do not expire.
