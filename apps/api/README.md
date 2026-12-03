@@ -1,7 +1,7 @@
 # Card Spend API
 
-A Spring Boot service that stores merchants picked from Google Places and the card transactions made at them.
-It records transactions safely under retries, reverses them, and converts amounts to another currency using the
+A Spring Boot application that stores merchants picked from Google Places and the card transactions made at them.  
+It records transactions safely under retries, reverses them, and converts amounts to another currency using the  
 exchange rate of the transaction date. Every endpoint except sign-in, health and the API docs needs a JWT.
 
 ## Tech Stack
@@ -28,7 +28,7 @@ Google place type.
 - Convert a transaction to another currency through the Frankfurter exchange rate API, cached for an hour.
 - Sign in with a JWT access token and a rotating refresh token in an HttpOnly cookie.
 - `X-Correlation-Id` on every request and response, and in every log line.
-- Request and response logging to `logs/api.log`, with card numbers masked and auth bodies redacted.
+- Request and response logging to `logs/card-spend-api.log`, with card numbers masked and auth bodies redacted.
 - One error shape (`ApiError`) for every failure, with a stable `code` the client can rely on.
 
 ## Business Rules
@@ -47,21 +47,21 @@ published rate is used, and `rateDate` shows which day it came from.
 
 ```text
 src/main/java/com/alif/cardspend
-├── auth            login, refresh, logout, JWT and security config
-├── cardtransaction transactions, idempotency, reversal, conversion
+├── auth                login, refresh, logout, JWT and security config
+├── cardtransaction     transactions, idempotency, reversal, conversion
 ├── common
 │   ├── config
 │   ├── exception
-│   ├── logging     correlation id, request/response logging, masking
+│   ├── logging         correlation id, request/response logging, masking
 │   ├── mapping
 │   ├── paging
 │   ├── security
 │   ├── validation
-│   └── web         ApiError, GlobalExceptionHandler, paths and headers
-├── demo            demo data for the "demo" profile
-├── fx              exchange rate provider and the Frankfurter client
-├── merchant        merchants and categories
-└── user            user entity and the seeded account
+│   └── web             ApiError, GlobalExceptionHandler, paths and headers
+├── demo                demo data for the "demo" profile
+├── fx                  exchange rate provider and the Frankfurter client
+├── merchant            merchants and categories
+└── user                user entity and the seeded account
 
 src/main/resources/db/migration
 ├── V1__create_merchants.sql
