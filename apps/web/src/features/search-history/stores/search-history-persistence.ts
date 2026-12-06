@@ -15,6 +15,7 @@ export function loadSearchHistory(): SearchEntry[] {
   }
 }
 
+// Any of actions that change the search history will trigger this listener. Keep local storage in sync.
 export function persistSearchHistory() {
   startAppListening({
     matcher: isAnyOf(searchRecorded, historyCleared),

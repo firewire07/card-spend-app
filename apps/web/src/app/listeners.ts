@@ -3,6 +3,7 @@ import { selectPlace } from '@/features/places/stores/places-thunks'
 import { searchRecorded } from '@/features/search-history/stores/search-history-slice'
 import { startAppListening } from '@/lib/listener-middleware'
 
+// Wire these listeners to the Redux store.
 export function recordSearchesInHistory() {
   startAppListening({
     actionCreator: searchSubmitted,

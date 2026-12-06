@@ -8,6 +8,11 @@ export interface PlacesClient {
 
 const DETAIL_FIELDS = ['displayName', 'formattedAddress', 'location', 'primaryType', 'primaryTypeDisplayName']
 
+/**
+ * Reference:
+ * - https://developers.google.com/maps/documentation/javascript/place-autocomplete-data
+ * - https://developers.google.com/maps/documentation/javascript/place-details
+ */
 export function createGooglePlacesClient(): PlacesClient {
   // Neither is serialisable, so they stay here and never go into Redux.
   let sessionToken: google.maps.places.AutocompleteSessionToken | null = null
